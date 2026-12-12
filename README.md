@@ -1,5 +1,5 @@
 # Tab2Play
-\n> Ultimate-Guitar-Tab öffnen → ein Klick → Song läuft in Spotify.
+> Ultimate-Guitar-Tab öffnen → ein Klick → Song läuft in Spotify.
 
 Chrome-Erweiterung: Auf jeder Tab-/Akkordseite von **Ultimate Guitar** erscheint oben rechts ein grüner Button. Ein Klick (oder `Alt+P`) sucht den Song auf Spotify und spielt ihn **direkt auf deinem Spotify-Gerät** ab (Desktop-App, Web-Player, Handy, Lautsprecher …).
 
