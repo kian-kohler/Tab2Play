@@ -42,3 +42,7 @@ Chrome-Erweiterung: Auf jeder Tab-/Akkordseite von **Ultimate Guitar** erscheint
 ## Rechtliches (kurz, keine Rechtsberatung)
 
 Die Erweiterung kopiert oder speichert keine Inhalte von Ultimate Guitar. Sie liest nur lokal im eigenen Browser den Seitentitel und blendet einen Button ein – ähnlich wie viele Erweiterungen im Chrome Web Store. Spotify wird über die offizielle Web-API für den privaten, nicht kommerziellen Gebrauch genutzt. Vor einer Veröffentlichung im Web Store sollten die Nutzungsbedingungen beider Dienste geprüft werden.
+
+## Lizenz
+
+[MIT](LICENSE). Ultimate Guitar und Spotify sind Marken ihrer jeweiligen Inhaber; Tab2Play ist mit keinem der beiden Dienste verbunden.
