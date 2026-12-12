@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>UG → Spotify – Einstellungen</title>
+  <style>
+    body { font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; color: #191414; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 16px; margin-top: 28px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px 10px; font: 14px monospace; border: 1px solid #bbb; border-radius: 6px; }
+    code, .uri { font: 13px monospace; background: #f2f2f2; padding: 2px 6px; border-radius: 4px; word-break: break-all; }
+    .row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+    button { background: #1DB954; color: #fff; border: 0; padding: 8px 14px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #e9e9e9; color: #191414; }
+    #msg { margin-top: 10px; min-height: 1.5em; }
+    .ok { color: #148a3d; } .err { color: #c0142a; }
+    ol li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <h1>UG → Spotify</h1>
+
+  <h2>1. Spotify-App anlegen (einmalig)</h2>
+  <ol>
+    <li>Öffne <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a> und klicke auf <b>Create app</b>.</li>
+    <li>Name/Beschreibung beliebig, bei <b>Which API/SDKs</b> „Web API“ anhaken.</li>
+    <li>Als <b>Redirect URI</b> genau das hier eintragen:<br><span class="uri" id="redirect"></span>
+      <button class="secondary" id="copy" style="padding:3px 10px;margin-left:6px">Kopieren</button></li>
+    <li>Speichern, dann die <b>Client ID</b> kopieren und unten einfügen.</li>
+  </ol>
+
+  <h2>2. Client ID</h2>
+  <input id="clientId" placeholder="z. B. 1a2b3c4d5e6f…" autocomplete="off">
+  <div class="row"><button id="save">Speichern</button></div>
+
+  <h2>3. Mit Spotify verbinden</h2>
+  <p>Status: <b id="status">…</b></p>
+  <div class="row">
+    <button id="login">Mit Spotify verbinden</button>
+    <button class="secondary" id="logout">Trennen</button>
+  </div>
+  <div id="msg"></div>
+
+  <h2>Benutzung</h2>
+  <p>Öffne einen Tab auf <code>tabs.ultimate-guitar.com</code>. Oben rechts erscheint ein grüner Button – Klick (oder <code>Alt+P</code>) spielt den Song auf deinem Spotify-Gerät ab. Spotify (App oder Web-Player) muss irgendwo offen sein. Wiedergabe-Steuerung erfordert Spotify Premium.</p>
+
+  <script src="options.js"></script>
+</body>
+</html>
