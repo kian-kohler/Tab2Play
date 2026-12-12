@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tab2Play",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Tab2Play – fügt auf Ultimate-Guitar-Tabseiten einen Button ein, der den Song direkt in Spotify abspielt.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1Od5W50sl+0lA+RCOrco9rGkWck6yolzSEQEYzxsgd6ppUW3URXz5bvAS/kddRLeRk8OeE/6fOVVersJEr/UB/PCTTuUDG65OVI0i3sigwdoUwpgqghG4btWcmy9+rwU9V/b5OK0v16q7SqiOtnniwXjl6hbCP2CfTFB9bgl/TT7EZ4Er425OlO2D9sQWxktGcvWbClvi5/4jzEI/68GrYJcy2wnzlmAydBtP1DPee6uj+v09t5/3Lh1Q7n96Co3Z9CEyKSPZCue8r80FpPFMlSgpqLq8a1QUV9f/GxpoxI4My+yzdr2rlo4I2li948DX+lRpascUi9znUTZ7qW1LwIDAQAB",
   "permissions": ["identity", "storage"],

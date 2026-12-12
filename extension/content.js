@@ -2,24 +2,42 @@
 // Erkennt Songtitel + Künstler auf Ultimate-Guitar-Tabseiten und blendet einen Play-Button ein.
 
 (() => {
-  const TYPE_WORDS = /\s+(chords?|tabs?|bass|ukulele|guitar|pro|power|drums?|official|video|solo|intro)$/i;
+  const TYPE_WORDS = /\s+(chords?|tabs?|bass|ukulele|guitar|pro|power|drums?|official|video|solo|intro|&|and)$/i;
 
   function cleanSong(s) {
-    s = s.replace(/\(ver(sion)?\s*\d+\)/gi, " ").replace(/\s+/g, " ").trim();
+    s = s.replace(/^\(\d+\)\s*/, "")              // Benachrichtigungszähler "(1) "
+         .replace(/^official\s+/i, "")              // "Official Wanted Dead Or Alive"
+         .replace(/\(ver(sion)?\s*\d+\)/gi, " ")
+         .replace(/\s+/g, " ").trim();
     let prev;
     do { prev = s; s = s.replace(TYPE_WORDS, "").trim(); } while (s !== prev);
     return s;
   }
 
+  const BY_RE = /^(.*)\s+by\s+(.+?)(?:\s*(?:@|\||–|-)\s*Ultimate.*)?$/i;
+
+  function parse(text) {
+    const m = (text || "").replace(/\s+/g, " ").trim().match(BY_RE);
+    if (!m) return null;
+    const song = cleanSong(m[1]);
+    const artist = m[2].replace(/\s*(?:@|\|).*$/, "").trim();
+    return song && artist ? { song: titleCase(song), artist } : null;
+  }
+
+  function fromHeading() {
+    // Überschrift der Seite, z. B. "Official Wanted Dead Or Alive Tab by Bon Jovi"
+    for (const h of document.querySelectorAll("h1")) {
+      const r = parse(h.textContent);
+      if (r) return r;
+    }
+    return null;
+  }
+
   const titleCase = (s) => (s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s(\-])\p{L}/gu, (m) => m.toUpperCase()) : s);
 
   function fromTitle() {
-    // z. B. "WONDERWALL CHORDS (ver 2) by Oasis @ Ultimate-Guitar.Com"
-    const t = document.title || "";
-    const m = t.match(/^(.*)\s+by\s+(.+?)\s*(?:@|\||–|-)\s*Ultimate[- ]Guitar/i);
-    if (!m) return null;
-    const song = cleanSong(m[1]);
-    return song ? { song: titleCase(song), artist: m[2].trim() } : null;
+    // z. B. "(1) WONDERWALL CHORDS (ver 2) by Oasis @ Ultimate-Guitar.Com"
+    return parse(document.title);
   }
 
   function fromUrl() {
@@ -32,7 +50,7 @@
   }
 
   const isTabPage = () => /^\/tab\//.test(location.pathname);
-  const getSongInfo = () => fromTitle() || fromUrl();
+  const getSongInfo = () => fromHeading() || fromTitle() || fromUrl();
 
   // ---------- UI (Shadow DOM, damit UG-Styles nicht reinfunken) ----------
 

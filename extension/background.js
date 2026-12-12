@@ -119,6 +119,22 @@ async function api(path, options = {}, retry = true) {
   return res;
 }
 
+// Liest die Fehlermeldung aus einer Spotify-Antwort und übersetzt die häufigen Fälle.
+async function explain(res, what) {
+  let msg = "";
+  try { const j = await res.clone().json(); msg = j.error?.message || j.error_description || ""; } catch (_) {
+    try { msg = (await res.text()).slice(0, 200); } catch (_) {}
+  }
+  let hint = "";
+  if (res.status === 403) {
+    if (/premium/i.test(msg)) hint = "Spotify Premium fehlt (für Entwickler-Apps braucht der Besitzer der App Premium).";
+    else if (/user.*(not|registered)|developer dashboard/i.test(msg)) hint = "Dieser Spotify-Account ist nicht für die App freigeschaltet: im Spotify-Dashboard unter „User Management“ eintragen oder mit dem Account einloggen, der die App angelegt hat.";
+    else hint = "Prüfe: Ist der eingeloggte Spotify-Account derselbe, der die App im Dashboard angelegt hat, und hat er Premium?";
+  }
+  if (res.status === 429) hint = "Zu viele Anfragen – kurz warten.";
+  return `${what} fehlgeschlagen (${res.status}${msg ? ": " + msg : ""}). ${hint}`.trim();
+}
+
 async function getStatus() {
   const { clientId, refreshToken } = await chrome.storage.local.get(["clientId", "refreshToken"]);
   return { ok: true, clientId: clientId || "", loggedIn: !!refreshToken, redirectUri: chrome.identity.getRedirectURL() };
@@ -130,7 +146,7 @@ const norm = (s) => (s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g
 
 async function search(q) {
   const res = await api("/search?" + new URLSearchParams({ q, type: "track", limit: "10", market: "from_token" }));
-  if (!res.ok) throw new Error("Spotify-Suche fehlgeschlagen (" + res.status + ").");
+  if (!res.ok) throw new Error(await explain(res, "Spotify-Suche"));
   return (await res.json()).tracks?.items || [];
 }
 
@@ -162,7 +178,7 @@ async function playSong(song, artist) {
   const label = `${track.name} – ${track.artists.map((a) => a.name).join(", ")}`;
 
   const devRes = await api("/me/player/devices");
-  if (!devRes.ok) return { ok: false, error: "Spotify-Geräte konnten nicht abgerufen werden (" + devRes.status + ")." };
+  if (!devRes.ok) return { ok: false, error: await explain(devRes, "Geräteabfrage") };
   const devices = (await devRes.json()).devices || [];
   const device = devices.find((d) => d.is_active) || devices.find((d) => d.type === "Computer") || devices[0];
   if (!device) return { ok: false, noDevice: true, uri: track.uri, label, error: "Kein Spotify-Gerät gefunden. Öffne Spotify (App oder Web-Player) und klicke nochmal." };
@@ -174,8 +190,8 @@ async function playSong(song, artist) {
   if (playRes.ok || playRes.status === 204) return { ok: true, label, device: device.name };
 
   let reason = "";
-  try { reason = (await playRes.json()).error?.reason || ""; } catch (_) {}
-  if (playRes.status === 403) return { ok: false, error: "Spotify verweigert die Wiedergabe – dafür ist Spotify Premium nötig." };
+  try { reason = (await playRes.clone().json()).error?.reason || ""; } catch (_) {}
+  if (playRes.status === 403) return { ok: false, error: await explain(playRes, "Wiedergabe") };
   if (playRes.status === 404 || reason === "NO_ACTIVE_DEVICE") return { ok: false, noDevice: true, uri: track.uri, label, error: "Spotify-Gerät nicht erreichbar. Öffne Spotify und klicke nochmal." };
   return { ok: false, error: `Wiedergabe fehlgeschlagen (${playRes.status} ${reason}).` };
 }
