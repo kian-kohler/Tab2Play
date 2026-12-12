@@ -1,7 +1,7 @@
 // Tab2Play – Service Worker
 // Spotify-Login (OAuth PKCE), Token-Refresh, Suche und Wiedergabe.
 
-const SCOPES = "user-modify-playback-state user-read-playback-state";
+const SCOPES = "user-modify-playback-state user-read-playback-state user-read-currently-playing user-read-private";
 const API = "https://api.spotify.com/v1";
 
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
@@ -10,7 +10,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   const handlers = {
     play: () => playSong(msg.song, msg.artist),
     login: () => login().then(() => ({ ok: true })),
-    logout: () => chrome.storage.local.remove(["accessToken", "refreshToken", "expiresAt"]).then(() => ({ ok: true })),
+    logout: () => chrome.storage.local.remove(TOKEN_KEYS).then(() => ({ ok: true })),
     status: () => getStatus(),
   };
   const h = handlers[msg.type];
@@ -71,6 +71,7 @@ async function login() {
 
 async function saveTokens(t) {
   const data = {
+    scopes: SCOPES,
     accessToken: t.access_token,
     expiresAt: Date.now() + (t.expires_in - 60) * 1000,
   };
@@ -91,15 +92,23 @@ async function refresh() {
     }),
   });
   if (!res.ok) {
-    await chrome.storage.local.remove(["accessToken", "refreshToken", "expiresAt"]);
+    await chrome.storage.local.remove(TOKEN_KEYS);
     return false;
   }
   await saveTokens(await res.json());
   return true;
 }
 
+const TOKEN_KEYS = ["accessToken", "refreshToken", "expiresAt", "scopes"];
+
 async function getToken() {
-  const { accessToken, expiresAt } = await chrome.storage.local.get(["accessToken", "expiresAt"]);
+  const { accessToken, expiresAt, scopes } = await chrome.storage.local.get(["accessToken", "expiresAt", "scopes"]);
+  if (scopes !== SCOPES) {
+    // Berechtigungen wurden geändert → einmal neu einloggen
+    await chrome.storage.local.remove(TOKEN_KEYS);
+    await login();
+    return (await chrome.storage.local.get("accessToken")).accessToken;
+  }
   if (accessToken && Date.now() < expiresAt) return accessToken;
   if (await refresh()) return (await chrome.storage.local.get("accessToken")).accessToken;
   await login(); // öffnet das Spotify-Login-Fenster
@@ -116,6 +125,16 @@ async function api(path, options = {}, retry = true) {
     await chrome.storage.local.remove(["accessToken", "expiresAt"]);
     return api(path, options, false);
   }
+  if (res.status === 403 && retry) {
+    let m = "";
+    try { m = (await res.clone().json()).error?.message || ""; } catch (_) {}
+    if (/scope/i.test(m)) {
+      // Token hat zu wenige Rechte → neu einloggen und einmal wiederholen
+      await chrome.storage.local.remove(TOKEN_KEYS);
+      await login();
+      return api(path, options, false);
+    }
+  }
   return res;
 }
 
@@ -127,7 +146,8 @@ async function explain(res, what) {
   }
   let hint = "";
   if (res.status === 403) {
-    if (/premium/i.test(msg)) hint = "Spotify Premium fehlt (für Entwickler-Apps braucht der Besitzer der App Premium).";
+    if (/scope/i.test(msg)) hint = "Der Login hat die nötige Berechtigung nicht erhalten. In den Einstellungen „Trennen“ und neu verbinden.";
+    else if (/premium/i.test(msg)) hint = "Spotify Premium fehlt (für Entwickler-Apps braucht der Besitzer der App Premium).";
     else if (/user.*(not|registered)|developer dashboard/i.test(msg)) hint = "Dieser Spotify-Account ist nicht für die App freigeschaltet: im Spotify-Dashboard unter „User Management“ eintragen oder mit dem Account einloggen, der die App angelegt hat.";
     else hint = "Prüfe: Ist der eingeloggte Spotify-Account derselbe, der die App im Dashboard angelegt hat, und hat er Premium?";
   }
@@ -145,7 +165,7 @@ async function getStatus() {
 const norm = (s) => (s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 async function search(q) {
-  const res = await api("/search?" + new URLSearchParams({ q, type: "track", limit: "10", market: "from_token" }));
+  const res = await api("/search?" + new URLSearchParams({ q, type: "track", limit: "10" }));
   if (!res.ok) throw new Error(await explain(res, "Spotify-Suche"));
   return (await res.json()).tracks?.items || [];
 }

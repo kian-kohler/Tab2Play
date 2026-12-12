@@ -22,7 +22,7 @@ $("save").onclick = async () => {
   const id = $("clientId").value.trim();
   if (!/^[a-f0-9]{32}$/i.test(id)) return show("Die Client ID sollte 32 Zeichen (0–9, a–f) lang sein.", false);
   await chrome.storage.local.set({ clientId: id });
-  await chrome.storage.local.remove(["accessToken", "refreshToken", "expiresAt"]);
+  await chrome.storage.local.remove(["accessToken", "refreshToken", "expiresAt", "scopes"]);
   show("Gespeichert. Jetzt „Mit Spotify verbinden“ klicken.");
   refresh();
 };
