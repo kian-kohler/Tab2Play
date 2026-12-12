@@ -1,4 +1,4 @@
-// UG → Spotify – Content Script
+// Tab2Play – Content Script
 // Erkennt Songtitel + Künstler auf Ultimate-Guitar-Tabseiten und blendet einen Play-Button ein.
 
 (() => {

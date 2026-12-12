@@ -1,4 +1,4 @@
-// UG → Spotify – Service Worker
+// Tab2Play – Service Worker
 // Spotify-Login (OAuth PKCE), Token-Refresh, Suche und Wiedergabe.
 
 const SCOPES = "user-modify-playback-state user-read-playback-state";
